@@ -94,6 +94,37 @@ and we'll take a look.
 
 Run `npm test` from the root folder.
 
+## TrieRouter literal fallback reproduction
+
+This reproduction registers `GET /users/me/settings/{section}` and
+`GET /users/{id}/posts`. The first route creates a literal `me` branch in the
+default `TrieRouter`; the second route should match `GET /users/me/posts` with
+`id` set to `me`.
+
+Prerequisites: Node.js 22, 24, or 26, and npm. From the LoopBack Next repository
+root, install dependencies and run the example test suite:
+
+```sh
+npm ci
+npm test --workspace=@loopback/example-todo
+```
+
+The test asserts the current behavior: the default `TrieRouter` returns a 404
+for `GET /users/me/posts`. Its companion test binds `RegExpRouter` and confirms
+that the same request resolves `/users/{id}/posts` with `id: "me"`.
+
+To see the default-router response from the running Todo application, start it
+from the repository root with `npm start --workspace=@loopback/example-todo`,
+then run:
+
+```sh
+curl -i http://127.0.0.1:3000/users/me/posts
+```
+
+The 404 demonstrates that a matching literal prefix prevents the default router
+from trying a parameter route after the literal branch fails to match the
+complete path.
+
 ## Contributors
 
 See
